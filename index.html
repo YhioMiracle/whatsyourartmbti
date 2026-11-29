@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What is your Art Mbti — Interactive Exhibition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#20211f;
+  --paper:#f5f2ec;
+  --muted:#77766f;
+  --line:#d9d4ca;
+  --pink:#cfa7b4;
+  --blue:#a9bccb;
+  --orange:#d6a68a;
+  --sage:#9fb39a;
+  --stage-bg:#f5f2ec;
+  --stage-tone:#20211f;
+  --stage-deep:#20211f;
+  --stage-soft:#e8e3d9;
+  --stage-line:#d9d4ca;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--stage-bg);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  transition:background-color .45s ease, color .35s ease;
+}
+button{font:inherit;cursor:pointer}
+.serif{font-family:'Playfair Display',serif}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px 5vw;
+  border-bottom:1px solid var(--stage-line);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  transition:border-color .45s ease;
+}
+.brand{font-weight:700}
+.topbar span:last-child{color:var(--muted)}
+
+.hero{min-height:76vh;padding:9vh 8vw 7vh;display:grid;grid-template-columns:1.15fr .85fr;gap:5vw;align-items:center;position:relative;overflow:hidden}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
+h1{font:600 clamp(50px,7.5vw,106px)/1.0 'Playfair Display',serif;letter-spacing:-.05em;margin:0;max-width:780px}
+.hero p{font-size:17px;line-height:1.7;color:#5f5e58;max-width:500px;margin:28px 0 34px}
+
+.primary{
+  background:var(--stage-deep);
+  color:#fff;
+  border:0;
+  padding:16px 24px;
+  border-radius:2px;
+  font-weight:600;
+  letter-spacing:.04em;
+  transition:background-color .35s ease, opacity .2s ease;
+}
+.primary:hover{opacity:.88}
+.primary:disabled{opacity:.35;cursor:not-allowed}
+
+.hero-art{height:470px;position:relative;background:#e4ded4;overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border-radius:50%;filter:blur(1px)}
+.hero-art:before{width:330px;height:330px;background:var(--pink);top:5%;left:8%;mix-blend-mode:multiply}
+.hero-art:after{width:300px;height:390px;background:var(--blue);bottom:-5%;right:5%;mix-blend-mode:multiply;transform:rotate(28deg)}
+.hero-art .shape{position:absolute;width:230px;height:230px;border:1px solid #4a4545;top:27%;left:35%;transform:rotate(35deg);z-index:2}
+.hero-art .caption{position:absolute;z-index:3;bottom:20px;left:22px;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
+
+.intro-strip{padding:26px 8vw;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.intro-strip span{display:flex;align-items:center;gap:8px}
+.intro-strip span::before{content:"";width:9px;height:9px;border-radius:50%;display:inline-block}
+.intro-strip span:nth-child(1)::before{background:var(--pink)}
+.intro-strip span:nth-child(2)::before{background:var(--blue)}
+.intro-strip span:nth-child(3)::before{background:var(--orange)}
+.intro-strip span:nth-child(4)::before{background:var(--sage)}
+
+#quiz{max-width:1000px;margin:0 auto;padding:70px 24px 100px;display:none}
+.progress-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--stage-deep);
+  font-weight:600;
+  margin-bottom:14px;
+  transition:color .4s ease;
+}
+.progress{
+  height:4px;
+  background:var(--stage-line);
+  margin-bottom:54px;
+  transition:background-color .4s ease;
+}
+.progress>div{
+  height:100%;
+  width:0;
+  background:var(--stage-deep);
+  transition:width .35s ease, background-color .4s ease;
+}
+.question-kicker{
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--stage-deep);
+  margin-bottom:16px;
+  transition:color .4s ease;
+}
+h2{font:600 clamp(32px,5vw,52px)/1.12 'Playfair Display',serif;letter-spacing:-.03em;margin:0 0 18px}
+.prompt{font-size:17px;line-height:1.65;color:#52514c;max-width:760px;margin-bottom:28px}
+
+.artwork-card{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:stretch;margin:30px 0 36px}
+.art-image{
+  min-height:300px;
+  background:var(--stage-soft);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--stage-line);
+  transition:background-color .45s ease, border-color .45s ease;
+}
+.art-image img{
+  width:100%;
+  height:100%;
+  min-height:300px;
+  max-height:380px;
+  object-fit:contain;
+  background:var(--stage-soft);
+  display:block;
+  transition:background-color .45s ease;
+}
+.art-image .image-fallback{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:28px;
+  background:linear-gradient(145deg, var(--stage-soft) 0%, var(--stage-tone) 100%);
+  color:var(--ink);
+  transition:background .45s ease;
+}
+.image-fallback small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px;opacity:.75;font-weight:600}
+.image-fallback strong{font:500 26px/1.2 'Playfair Display',serif;margin-bottom:10px}
+.image-fallback span{font-size:11px;opacity:.68;font-family:monospace;background:rgba(255,255,255,.45);padding:4px 10px;border-radius:2px;word-break:break-all}
+
+.art-info{display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+.art-info .movement{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--stage-deep);
+  font-weight:600;
+  margin-bottom:14px;
+}
+.art-info .movement::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--stage-tone);
+}
+.art-info h3{font:500 29px/1.15 'Playfair Display',serif;margin:0 0 8px}
+.art-info p{font-size:13px;line-height:1.6;color:#62615a;margin:0 0 14px}
+.art-info a{font-size:11px;color:var(--stage-deep);text-decoration:underline;text-underline-offset:4px}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{
+  background:rgba(255,255,255,0.45);
+  border:1px solid var(--stage-line);
+  padding:19px 20px;
+  text-align:left;
+  min-height:88px;
+  display:flex;
+  gap:15px;
+  align-items:flex-start;
+  transition:all .22s ease;
+}
+.option:hover{
+  border-color:var(--stage-deep);
+  background:var(--stage-soft);
+}
+.option.selected{
+  border-color:var(--stage-deep);
+  background:var(--stage-tone);
+  color:#1c1d1b;
+}
+.option .letter{font-size:11px;color:var(--stage-deep);font-weight:700;padding-top:3px}
+.option.selected .letter{color:#1c1d1b}
+.option .label{font-size:14px;line-height:1.5}
+
+.navrow{display:flex;justify-content:space-between;align-items:center;margin-top:34px}
+.text-btn{border:0;background:none;color:var(--stage-deep);padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+
+#result{display:none;max-width:1000px;margin:0 auto;padding:80px 24px 110px}
+.result-label{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+.result-panel{margin-top:24px;padding:clamp(28px,6vw,70px);background:var(--pink);transition:background .4s ease}
+.result-panel .eyebrow{color:rgba(32,33,31,.72)}
+.result-panel h2{font-size:clamp(42px,7vw,78px);max-width:700px}
+.result-panel p{font-size:17px;line-height:1.75;max-width:720px;color:#262724}
+.score-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0}
+.score{padding:18px 14px;border-top:5px solid var(--tone);background:rgba(255,255,255,.65)}
+.score b{display:block;font-size:12px;margin-bottom:8px}
+.score span{font:500 32px 'Playfair Display',serif}
+.result-note{font-size:12px;color:var(--muted);line-height:1.6;max-width:700px}
+
+.footer{
+  padding:25px 5vw;
+  border-top:1px solid var(--stage-line);
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  transition:border-color .45s ease;
+}
+
+@media(max-width:700px){
+  .hero{grid-template-columns:1fr;padding:70px 7vw}
+  .hero-art{height:260px;grid-row:1}
+  .intro-strip{padding:20px 7vw;flex-direction:column}
+  .artwork-card{grid-template-columns:1fr;gap:12px}
+  .art-image,.art-image img{min-height:230px}
+  .options{grid-template-columns:1fr}
+  .score-list{grid-template-columns:1fr 1fr}
+  .topbar{padding:18px 6vw}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">What is your Art Mbti</div><span>Interactive Exhibition · 01—04</span></header>
+<main>
+<section class="hero" id="welcome">
+  <div>
+    <div class="eyebrow">An interactive journey through Korean art</div>
+    <h1 class="serif">What is your<br>Art Mbti</h1>
+    <p>Look closely. Follow what catches your attention. Through twelve encounters with artworks and interactive stations, discover your unique Art MBTI and the artistic approaches that resonate with you.</p>
+    <button class="primary" id="startBtn">Enter the exhibition&nbsp; ↗</button>
+  </div>
+  <div class="hero-art" aria-label="Abstract overlapping shapes"><div class="shape"></div><div class="caption">Four movements · Twelve encounters</div></div>
+</section>
+<div class="intro-strip">
+  <span>01 — Avant-garde · Morandi Pink</span>
+  <span>02 — Dansaekhwa · Grayish Baby Blue</span>
+  <span>03 — Minjung Art · Morandi Orange</span>
+  <span>04 — Transculturality · Sage Green</span>
+</div>
+<section id="quiz">
+  <div class="progress-head"><span id="sectionName">Avant-garde</span><span id="count">01 / 12</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="question-kicker" id="kicker">Encounter 01 · Artwork</div>
+  <h2 id="questionTitle"></h2>
+  <p class="prompt" id="questionPrompt"></p>
+  <div class="artwork-card">
+    <div class="art-image">
+      <img id="artImg" alt="" hidden>
+      <div class="image-fallback" id="imgFallback">
+        <small id="fallbackArtist">Artwork preview</small>
+        <strong id="fallbackTitle">Loading artwork...</strong>
+        <span id="fallbackFile"></span>
+      </div>
+    </div>
+    <div class="art-info"><div class="movement" id="movementTag"></div><h3 id="artTitle"></h3><p id="artMeta"></p><a id="sourceLink" href="#" target="_blank" rel="noopener">View artwork reference ↗</a></div>
+  </div>
+  <div class="options" id="options"></div>
+  <div class="navrow"><button class="text-btn" id="backBtn">← Previous</button><button class="primary" id="nextBtn" disabled>Next encounter →</button></div>
+</section>
+<section id="result">
+  <div class="result-label">Your Art MBTI journey · Complete</div>
+  <div class="result-panel" id="resultPanel"><div class="eyebrow">Your Art MBTI</div><h2 class="serif" id="resultTitle"></h2><p id="resultDescription"></p></div>
+  <div class="score-list" id="scoreList"></div>
+  <p class="result-note">This Art MBTI result is a reflective interpretation of the choices you made while exploring the artworks. It is not a fixed personality type or an assessment of artistic knowledge. If two movements share the highest score, your result will celebrate that combination.</p>
+  <button class="primary" id="restartBtn">Explore again ↗</button>
+</section>
+</main>
+<footer class="footer"><span>What is your Art Mbti</span><span>Look · Reflect · Connect</span></footer>
+<script>
+const movements = {
+  A:{
+    name:"Avant-garde",
+    tone:"#cfa7b4",
+    bg:"#f4ecee",
+    soft:"#eadce0",
+    line:"#dcc7ce",
+    deep:"#5c434b",
+    title:"The Challenger",
+    desc:"You are drawn to experimentation, disruption, and the possibility of redefining what art can be. You notice when artists challenge familiar boundaries, bring unexpected technologies into the gallery, or make the viewer part of the work. For you, tradition can be a starting point for imagining something entirely new."
+  },
+  B:{
+    name:"Dansaekhwa",
+    tone:"#a9bccb",
+    bg:"#edf1f4",
+    soft:"#dde5eb",
+    line:"#c6d2dc",
+    deep:"#41515e",
+    title:"The Contemplative",
+    desc:"You find meaning in stillness, focus, and the quiet power of a deliberate process. You are attentive to material, texture, repetition, and the traces left by time. Rather than chasing immediate impact, you are drawn to depth and the patient rhythm of making."
+  },
+  C:{
+    name:"Minjung Art",
+    tone:"#d6a68a",
+    bg:"#f5ede8",
+    soft:"#ebdcd3",
+    line:"#dec7b9",
+    deep:"#634635",
+    title:"The Social Observer",
+    desc:"You are deeply attentive to people, shared experience, and the world around you. You notice how images can make overlooked stories visible and how art can connect individual lives with collective memory. You value empathy, solidarity, and art that engages with lived realities."
+  },
+  D:{
+    name:"Contemporary Transculturality",
+    tone:"#9fb39a",
+    bg:"#edf1ec",
+    soft:"#dde5db",
+    line:"#c7d3c4",
+    deep:"#42523f",
+    title:"The Cultural Explorer",
+    desc:"You are fascinated by the ways different places, memories, and cultural references meet. You see identity as something shaped through movement, exchange, and transformation. You are drawn to works that cross boundaries and create new meanings in the spaces between cultures."
+  }
+};
+
+function applyStageTheme(movementName) {
+  const root = document.documentElement.style;
+  const found = Object.values(movements).find(m => m.name === movementName);
+  if (!found) {
+    root.setProperty("--stage-bg", "#f5f2ec");
+    root.setProperty("--stage-tone", "#20211f");
+    root.setProperty("--stage-deep", "#20211f");
+    root.setProperty("--stage-soft", "#e8e3d9");
+    root.setProperty("--stage-line", "#d9d4ca");
+    return;
+  }
+  root.setProperty("--stage-bg", found.bg);
+  root.setProperty("--stage-tone", found.tone);
+  root.setProperty("--stage-deep", found.deep);
+  root.setProperty("--stage-soft", found.soft);
+  root.setProperty("--stage-line", found.line);
+}
+
+const questions = [
+{
+  movement:"Avant-garde",
+  type:"Artwork 01",
+  title:"A surface that holds time",
+  prompt:"When you look at the repeated water drops in this painting, what captures your attention most?",
+  artist:"Kim Tschang-yeul",
+  work:"Recurrence",
+  year:"1989",
+  meta:"Ink and oil on hemp cloth / canvas · 1989",
+  src:"https://www.centrepompidou.fr/en/ressources/oeuvre/czA5BLo",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/recurrence-by-kim-tschang-yeul.webp",
+  opts:[
+    ["A","The illusion of reality and how painting can challenge the boundaries between the real and the artificial."],
+    ["B","The repetition of the water drops and the meditative rhythm they create."],
+    ["C","The water drops as symbols of human vulnerability, shared memories, and the passage of time."],
+    ["D","The water drops as universal symbols that connect different cultural beliefs and perspectives."]
+  ]
+},
+{
+  movement:"Avant-garde",
+  type:"Artwork 02",
+  title:"The viewer becomes part of the work",
+  prompt:"A Buddha statue watches its own image on a television screen. What do you find most compelling about this encounter?",
+  artist:"Nam June Paik",
+  work:"TV Buddha",
+  year:"1974",
+  meta:"Buddha sculpture, closed-circuit camera, and television monitor · 1974",
+  src:"https://americanart.si.edu/research/paik/highlights",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/NamJunePaik.jpg",
+  opts:[
+    ["A","The unexpected combination of spirituality and technology, challenging what an artwork can be."],
+    ["B","The circular, meditative act of watching and being watched."],
+    ["C","The way the work reflects society's changing relationship with technology, media, and identity."],
+    ["D","The encounter between Eastern spiritual traditions and contemporary Western technology."]
+  ]
+},
+{
+  movement:"Avant-garde",
+  type:"Interactive station",
+  title:"Step into the image",
+  prompt:"Imagine becoming part of an artwork through your own projected image. How does this change your understanding of what art can be?",
+  artist:"Park Hyunki",
+  work:"Untitled (Video & Stone Installation)",
+  year:"1978",
+  meta:"Interactive video projection & stone installation · 1978",
+  src:"",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/ParkHyunki_untitled_1978.png",
+  opts:[
+    ["A","It transforms the boundaries of art, turning the viewer into an active participant and challenging the traditional relationship between artist, artwork, and audience."],
+    ["B","It allows me to pause and observe myself differently, creating a moment of reflection and self-awareness."],
+    ["C","It makes me consider how individual identities and personal images become part of a shared cultural experience."],
+    ["D","It creates a new relationship between my identity, the artwork, and different visual or cultural contexts."]
+  ]
+},
+{
+  movement:"Dansaekhwa",
+  type:"Artwork 01",
+  title:"A landscape made through repetition",
+  prompt:"When you look at the repeated lines and textured surface of this painting, what interests you most about the relationship between material and repetition?",
+  artist:"Park Seo-bo",
+  work:"Ecriture No.080219",
+  year:"2008",
+  meta:"Mixed media with Korean hanji paper on canvas · 2008",
+  src:"https://www.mmca.go.kr/",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/ParkSeobo_No080219_2008.jpg",
+  opts:[
+    ["A","The experimental use of Hanji and the way the material is pushed beyond its traditional possibilities."],
+    ["B","The transformation of Hanji through repeated gestures, where the process of making becomes a form of meditation."],
+    ["C","The connection between the material's traditional roots and the collective cultural memory it carries."],
+    ["D","The possibility of reinterpreting a traditional Korean material through a contemporary artistic language."]
+  ]
+},
+{
+  movement:"Dansaekhwa",
+  type:"Artwork 02",
+  title:"The presence of a single gesture",
+  prompt:"What do you find most compelling about the deep blue forms and the relationship between colour and empty space?",
+  artist:"Yun Hyong-keun",
+  work:"Blue",
+  year:"1972",
+  meta:"Oil on canvas · 1972",
+  src:"https://www.pkmgallery.com/exhibitions/yun-hyong-keun6/press-release",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/YunHyongkeun_Blue_1972.png",
+  opts:[
+    ["A","The bold reduction of painting to its essential elements, challenging conventional ways of representing the world."],
+    ["B","The subtle interaction of pigment, surface, and time, inviting a quiet and contemplative experience."],
+    ["C","The emotional weight of the dark forms and the possibility of interpreting them through personal or collective experiences."],
+    ["D","The way the painting's visual language can evoke different cultural associations and interpretations."]
+  ]
+},
+{
+  movement:"Dansaekhwa",
+  type:"Interactive station",
+  title:"Learn through touch",
+  prompt:"As you touch and explore the materials used in Dansaekhwa, what does the physical experience make you think or feel?",
+  artist:"Lee Ufan",
+  work:"From Line",
+  year:"1974",
+  meta:"Pigment, glue, and tactile surface exploration · 1974",
+  src:"",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/LeeUfan_Line_1974.jpg",
+  opts:[
+    ["A","I want to experiment with the materials and discover unexpected ways they can be transformed."],
+    ["B","I find myself drawn to the textures, repetitive gestures, and quiet rhythm of working with the material."],
+    ["C","I think about the human experiences, labour, and cultural histories that materials can carry."],
+    ["D","I am curious about how traditional materials and techniques can be reinterpreted in new cultural contexts."]
+  ]
+},
+{
+  movement:"Minjung Art",
+  type:"Artwork 01",
+  title:"A familiar figure, reimagined",
+  prompt:"What aspect of the Dokkaebi figure speaks to you most strongly?",
+  artist:"Oh Yoon",
+  work:"Dokkaebi",
+  year:"1985",
+  meta:"Woodblock print · 1985",
+  src:"https://www.mmca.go.kr/collections/collectionsDetailPage.do?wrkinfoSeqno=9054",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/OhYoon_1985.jpg",
+  opts:[
+    ["A","Its unconventional imagery and expressive visual language, which challenge established artistic conventions."],
+    ["B","The physical qualities of the image-making process and the expressive power of its lines and textures."],
+    ["C","Its connection to Korean folk culture, collective imagination, and the experiences of ordinary people."],
+    ["D","The transformation of traditional cultural imagery into a new artistic language that speaks across generations and cultures."]
+  ]
+},
+{
+  movement:"Minjung Art",
+  type:"Artwork 02",
+  title:"People and the land",
+  prompt:"When you look at this depiction of rice planting, what dimension of the work captures your attention most?",
+  artist:"Shin Hak-chul",
+  work:"Rice Planting",
+  year:"1987",
+  meta:"Oil on canvas · 1987",
+  src:"https://www.mmcaresearch.kr/essays/view.do?fid=2093",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/ShinHakchul_1987.jpg",
+  opts:[
+    ["A","The artist's approach to representing reality unconventionally, challenging established visual narratives."],
+    ["B","The relationship between human gestures, the land, and the repetitive rhythms of agricultural labour."],
+    ["C","The collective experience of farming communities and the social realities behind agricultural work."],
+    ["D","The relationship between local traditions, changing identities, and the wider cultural and historical context."]
+  ]
+},
+{
+  movement:"Minjung Art",
+  type:"Interactive station",
+  title:"Make an impression",
+  prompt:"As you experience the process of (“woodblock”) printing, what aspect of this artistic practice resonates with you most?",
+  artist:"Hong Song-dam",
+  work:"Woodblock Printmaking Station",
+  year:"1984",
+  meta:"Woodblock print · 1984 · Hands-on printmaking experience",
+  src:"",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/HongSongdam_1984.jpg",
+  opts:[
+    ["A","The freedom to experiment with carving techniques and create unexpected visual expressions."],
+    ["B","The repetitive, hands-on process of carving and printing, where each gesture leaves a trace."],
+    ["C","The power of printmaking to communicate shared stories, represent ordinary people, and give a voice to society."],
+    ["D","The way a traditional printing technique can be reinterpreted to communicate ideas across cultures and generations."]
+  ]
+},
+{
+  movement:"Contemporary Transculturality",
+  type:"Artwork 01",
+  title:"A home carried through memory",
+  prompt:"The artist recreates a sense of home through delicate thread drawings. What aspect of this artwork resonates with you most?",
+  artist:"Do Ho Suh",
+  work:"Seoul Home – Inverted",
+  year:"2023",
+  meta:"Thread drawing embedded in handmade wove STPI paper · 2023",
+  src:"https://www.nga.gov/artworks/228365-seoul-home-inverted",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/DoHoSuh_SeoulHome_2023.jpg",
+  opts:[
+    ["A","The unconventional transformation of architecture into a delicate, almost weightless artistic form."],
+    ["B","The meticulous process of weaving and layering threads, where repetition and patience give form to memory."],
+    ["C","The idea of home as a shared human experience, shaped by belonging, displacement, and collective memory."],
+    ["D","The exploration of home and identity across different places, cultures, and personal histories."]
+  ]
+},
+{
+  movement:"Contemporary Transculturality",
+  type:"Artwork 02",
+  title:"Objects in a new context",
+  prompt:"When you encounter this artwork, how do you interpret the relationship between its materials, forms, and cultural references?",
+  artist:"Haegue Yang",
+  work:"Seven Dircksenstraße Moisture – NP27120",
+  year:"2022",
+  meta:"Aluminum blinds, stainless steel sink, LED light, and other materials · 2022",
+  src:"https://ocula.com/art-galleries/barbara-wien/artworks/haegue-yang/seven-dircksenstrae-moisture-np27120/",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/HAEGUE%20YANG_SevenDircksenstrabeMoisture_NP27120_2022.png",
+  opts:[
+    ["A","As an experimental combination of unexpected materials and forms that challenges traditional artistic boundaries."],
+    ["B","Through the physical qualities of the materials, their textures, patterns, and the sensory experience they create."],
+    ["C","As a reflection of the relationship between everyday environments, human experiences, and the societies we inhabit."],
+    ["D","As a meeting point of different cultural references, histories, and visual languages that create new meanings."]
+  ]
+},
+{
+  movement:"Contemporary Transculturality",
+  type:"Interactive station",
+  title:"What would you carry with you?",
+  prompt:"If you could carry one memory, person, or feeling with you wherever you go, what would it be, and what makes it meaningful to you?",
+  artist:"Kimsooja",
+  work:"Bottari (Documenta 14)",
+  year:"2007",
+  meta:"Traditional Korean cloth bundles · Interactive memory reflection",
+  src:"",
+  img:"https://raw.githubusercontent.com/YhioMiracle/whatsyourartmbti/refs/heads/main/KimSooja_Documenta14_2007.png",
+  opts:[
+    ["A","An idea or dream that reminds me to keep exploring new possibilities and embracing change."],
+    ["B","A meaningful moment of stillness that I can return to whenever I need grounding."],
+    ["C","A memory of someone or a community that reminds me where I come from and who I carry with me."],
+    ["D","A memory, connection, or part of my identity that travels with me and evolves as I encounter new places and cultures."]
+  ]
+}
+];
+
+let index=0;
+const answers={};
+const $=id=>document.getElementById(id);
+
+function showQuestion(){
+ const q=questions[index];
+ applyStageTheme(q.movement);
+ $("sectionName").textContent=q.movement;
+ $("count").textContent=String(index+1).padStart(2,"0")+" / 12";
+ $("progressBar").style.width=((index+1)/12*100)+"%";
+ $("kicker").textContent=`Encounter ${String(index+1).padStart(2,"0")} · ${q.type}`;
+ $("questionTitle").textContent=q.title;
+ $("questionPrompt").textContent=q.prompt;
+ $("movementTag").textContent=q.movement;
+ $("artTitle").textContent=`${q.artist} — ${q.work}`;
+ $("artMeta").textContent=q.meta;
+ $("sourceLink").href=q.src||"#";
+ $("sourceLink").style.display=q.src?"inline-block":"none";
+
+ $("fallbackArtist").textContent=`${q.artist} · ${q.year}`;
+ $("fallbackTitle").textContent=q.work;
+ $("fallbackFile").textContent=q.img;
+
+ $("artImg").hidden=true;
+ $("imgFallback").style.display="flex";
+ const img=$("artImg");
+ img.onload=()=>{img.hidden=false;$("imgFallback").style.display="none"};
+ img.onerror=()=>{img.hidden=true;$("imgFallback").style.display="flex"};
+ img.src=q.img;
+
+ $("options").innerHTML="";
+ q.opts.forEach(([key,label])=>{
+   const b=document.createElement("button");
+   b.className="option"+(answers[index]===key?" selected":"");
+   b.innerHTML=`<span class="letter">${key}</span><span class="label">${label}</span>`;
+   b.onclick=()=>{answers[index]=key;showQuestion()};
+   $("options").appendChild(b);
+ });
+ $("backBtn").style.visibility=index===0?"hidden":"visible";
+ $("nextBtn").disabled=!answers.hasOwnProperty(index);
+ $("nextBtn").textContent=index===11?"See my Art MBTI →":"Next encounter →";
+}
+
+$("startBtn").onclick=()=>{$("welcome").style.display="none";$("quiz").style.display="block";window.scrollTo(0,0);showQuestion()};
+$("backBtn").onclick=()=>{if(index>0){index--;showQuestion();window.scrollTo(0,0)}};
+$("nextBtn").onclick=()=>{if(!answers.hasOwnProperty(index))return;if(index<11){index++;showQuestion();window.scrollTo(0,0)}else showResult()};
+
+function showResult(){
+ const scores={A:0,B:0,C:0,D:0};
+ Object.values(answers).forEach(v=>{scores[v]+=1;});
+ const max=Math.max(...Object.values(scores));
+ const winners=Object.keys(scores).filter(k=>scores[k]===max);
+ const chosen=winners.map(k=>movements[k]);
+ 
+ if(winners.length===1){
+   applyStageTheme(chosen[0].name);
+ } else {
+   applyStageTheme(null);
+ }
+
+ const panel=$("resultPanel");
+ panel.style.background=winners.length===1?chosen[0].tone:"linear-gradient(120deg,"+chosen.map(x=>x.tone).join(",")+")";
+ $("resultTitle").textContent=winners.length===1?`${chosen[0].title} — ${chosen[0].name}`:`A Meeting of ${chosen.map(x=>x.name).join(" & ")}`;
+ $("resultDescription").textContent=winners.length===1?chosen[0].desc:`Your choices bring together ${chosen.map(x=>x.name).join(" and ")}. ${chosen.map(x=>x.desc).join(" ")}`;
+ $("scoreList").innerHTML=Object.keys(scores).map(k=>`<div class="score" style="--tone:${movements[k].tone}"><b>${movements[k].name}</b><span>${scores[k]} / 12</span></div>`).join("");
+ $("quiz").style.display="none";
+ $("result").style.display="block";
+ window.scrollTo(0,0);
+}
+
+$("restartBtn").onclick=()=>{
+ index=0;
+ Object.keys(answers).forEach(k=>delete answers[k]);
+ applyStageTheme(null);
+ $("result").style.display="none";
+ $("welcome").style.display="";
+ window.scrollTo(0,0);
+};
+</script>
+</body>
+</html>
